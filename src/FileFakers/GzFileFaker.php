@@ -7,7 +7,7 @@ use Faker\Generator;
 use Nyholm\Psr7\Stream;
 
 /**
- * Generates a gzip compressed random fake file.
+ * Generates a gzip compressed fake file: a tar archive in 90% of the cases, otherwise a single random file.
  */
 final class GzFileFaker implements ApieFileFaker
 {
@@ -52,6 +52,14 @@ final class GzFileFaker implements ApieFileFaker
         }
         self::$alreadyCreating = true;
         try {
+            // in practice most gzip files are tarballs.
+            if ($faker->boolean(90)) {
+                $tarFaker = new TarFileFaker();
+                $name = $tarFaker->createOriginalFilename($faker);
+                $resource = $tarFaker->createResource($faker, $name, $tarFaker->createMimeType());
+
+                return $this->inner = [$name, (string) stream_get_contents($resource, -1, 0)];
+            }
             /** @var SeededFile $file */
             $file = $faker->fakeClass(SeededFile::class);
             $name = basename((string) $file->getClientFilename());

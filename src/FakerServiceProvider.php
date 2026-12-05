@@ -36,7 +36,7 @@ class FakerServiceProvider extends ServiceProvider
         \Apie\ServiceProviderGenerator\TagMap::register(
             $this->app,
             \Apie\Faker\Command\ApieSeedCommand::class,
-            array(
+            array (
               0 => 'console.command',
             )
         );
@@ -53,7 +53,7 @@ class FakerServiceProvider extends ServiceProvider
         \Apie\ServiceProviderGenerator\TagMap::register(
             $this->app,
             \Apie\Faker\Datalayers\FakerDatalayer::class,
-            array(
+            array (
               0 => 'apie.datalayer',
             )
         );

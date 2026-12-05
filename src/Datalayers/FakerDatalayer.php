@@ -1,6 +1,7 @@
 <?php
 namespace Apie\Faker\Datalayers;
 
+use Apie\Core\BackgroundProcess\SequentialBackgroundProcessIdentifier;
 use Apie\Core\BoundedContext\BoundedContextId;
 use Apie\Core\Datalayers\ApieDatalayerWithFilters;
 use Apie\Core\Datalayers\Concerns\FiltersOnAllFields;
@@ -11,6 +12,7 @@ use Apie\Core\Entities\EntityInterface;
 use Apie\Core\Identifiers\AutoIncrementInteger;
 use Apie\Core\Identifiers\IdentifierInterface;
 use Apie\Core\IdentifierUtils;
+use Apie\Faker\Fakers\SequentialBackgroundProcessFaker;
 use DateTimeImmutable;
 use Faker\Generator;
 use ReflectionClass;
@@ -36,7 +38,13 @@ class FakerDatalayer implements ApieDatalayerWithFilters
     public function find(IdentifierInterface $identifier, ?BoundedContextId $boundedContextId = null): EntityInterface
     {
         $class = IdentifierUtils::identifierToEntityClass($identifier);
-        $object = $this->faker->fakeClass($class->name);
+        if ($identifier instanceof SequentialBackgroundProcessIdentifier) {
+            $object = SequentialBackgroundProcessFaker::createForDeclaration(
+                SequentialBackgroundProcessFaker::findDeclaration(null, $identifier->getClassName()->toNative())
+            );
+        } else {
+            $object = $this->faker->fakeClass($class->name);
+        }
         IdentifierUtils::injectIdentifier($object, $identifier);
         return $object;
     }

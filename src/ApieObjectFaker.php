@@ -26,6 +26,7 @@ use Apie\Faker\Fakers\PasswordValueObjectFaker;
 use Apie\Faker\Fakers\PhpDateTimeObjectFaker;
 use Apie\Faker\Fakers\PolymorphicEntityFaker;
 use Apie\Faker\Fakers\ReflectionFaker;
+use Apie\Faker\Fakers\SequentialBackgroundProcessFaker;
 use Apie\Faker\Fakers\SimpleXmlFaker;
 use Apie\Faker\Fakers\StringableFaker;
 use Apie\Faker\Fakers\StringValueObjectWithRegexFaker;
@@ -75,6 +76,7 @@ final class ApieObjectFaker extends Base
                 new UseFakeMethodFaker(),
                 new CheckBaseClassFaker(new ReflectionClass(IdentifierInterface::class)),
                 new UploadedFileFaker(),
+                new SequentialBackgroundProcessFaker(),
                 new PolymorphicEntityFaker(),
                 new ItemListFaker(),
                 new ItemHashmapFaker(),

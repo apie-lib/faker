@@ -4,6 +4,54 @@ namespace Apie\Faker\Support;
 /**
  * Pre-encoded mono MPEG-2 Layer III (22.05 kHz, 64 kbps) sine tones of 0.2 seconds.
  * Every note is a self contained series of frames (no bit reservoir carry over), so they can be joined in any order.
+ *
+ * How to rebuild or update the notes (one-off, in a temporary directory; do not add these to the repository):
+ *
+ * 1. `mkdir /tmp/mp3gen && cd /tmp/mp3gen && npm init -y && npm i lamejs`
+ * 2. Save the script below as `g.js` and run `node g.js`. It writes `notes.json`: a JSON list of base64 strings.
+ * 3. Replace the strings in BASE64 below with the strings from `notes.json`, in the same order.
+ *    Mp3FileFaker works with any number of notes. Keep them mono, 22.05 kHz, 64 kbps, as the notes are joined
+ *    together and a decoder expects the same format for all frames.
+ * 4. Check the result by decoding a shuffled concatenation, for example with `npm i mpg123-decoder`
+ *    (it is an ES module, so use `await import('mpg123-decoder')`), and verify `errors.length === 0`.
+ *
+ * Do not use `require('lamejs')`: the npm package is broken ("MPEGMode is not defined"). The bundled
+ * `lame.all.js` only defines a global, so it is loaded in a vm context:
+ *
+ * ```js
+ * const vm = require('vm'), fs = require('fs');
+ * const ctx = {};
+ * vm.createContext(ctx);
+ * vm.runInContext(fs.readFileSync('node_modules/lamejs/lame.all.js', 'utf8') + ';this.L=lamejs;', ctx);
+ * const lamejs = ctx.L;
+ *
+ * const RATE = 22050, KBPS = 64, SECONDS = 0.2;
+ * // C4 E4 G4 A4 C5 E5 (major pentatonic). Change/add frequencies to change/add notes.
+ * const freqs = [261.63, 329.63, 392.0, 440.0, 523.25, 659.25];
+ * const out = [];
+ * for (const f of freqs) {
+ *   const enc = new lamejs.Mp3Encoder(1, RATE, KBPS);   // a new encoder per note keeps the notes independent
+ *   const n = Math.round(RATE * SECONDS);
+ *   const pcm = new Int16Array(n);
+ *   for (let i = 0; i < n; i++) {
+ *     const t = i / RATE;
+ *     // short attack (400 samples) and a decay to silence, to avoid clicks between notes
+ *     const env = Math.min(1, i / 400) * Math.pow(1 - i / n, 1.5);
+ *     // fundamental plus a quieter octave overtone
+ *     pcm[i] = Math.round(12000 * env * (Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(4 * Math.PI * f * t)));
+ *   }
+ *   const bufs = [];
+ *   for (let i = 0; i < n; i += 1152) {                  // feed the encoder in blocks of 1152 samples
+ *     const b = enc.encodeBuffer(pcm.subarray(i, i + 1152));
+ *     if (b.length) bufs.push(Buffer.from(b));
+ *   }
+ *   bufs.push(Buffer.from(enc.flush()));                 // flush writes the final frame(s)
+ *   out.push(Buffer.concat(bufs).toString('base64'));
+ * }
+ * fs.writeFileSync('notes.json', JSON.stringify(out));
+ * ```
+ *
+ * Keep the sounds small: every note is about 2 KB, and the faker joins 12-48 of them.
  */
 final class Mp3Notes
 {

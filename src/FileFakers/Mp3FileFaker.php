@@ -7,7 +7,7 @@ use Faker\Generator;
 use Nyholm\Psr7\Stream;
 
 /**
- * Generates an mp3 file with random ID3v2.3 metadata and a random pentatonic tune.
+ * Generates a mp3 file with random ID3v2.3 metadata and a random pentatonic tune.
  * The tune is made by joining pre-encoded note frames, so no mp3 encoder is required.
  */
 final class Mp3FileFaker implements ApieAudioFileFaker

@@ -6,7 +6,6 @@ use Apie\Core\Attributes\Description;
 use Apie\Core\Lists\StringSet;
 use Apie\Core\ValueObjects\Interfaces\HasRegexValueObjectInterface;
 use Apie\Core\ValueObjects\Interfaces\LimitedOptionsInterface;
-use Apie\Core\ValueObjects\Interfaces\StringValueObjectInterface;
 use Apie\Core\ValueObjects\IsStringWithRegexValueObject;
 use Apie\Faker\ApieObjectFaker;
 use Apie\Faker\FileFakerFactory;
@@ -15,7 +14,7 @@ use Faker\Factory;
 use Faker\Generator;
 
 #[Description('A file extension that is supported by the faker library')]
-class SupportedFakerExtension implements LimitedOptionsInterface, StringValueObjectInterface, HasRegexValueObjectInterface
+class SupportedFakerExtension implements LimitedOptionsInterface, HasRegexValueObjectInterface
 {
     use IsStringWithRegexValueObject;
 
