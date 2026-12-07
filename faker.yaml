@@ -1,6 +1,8 @@
 services:
   Faker\Generator:
     factory: Apie\Common\Wrappers\GeneralServiceFactory::createFaker
+    tags:
+      - 'apie.context'
     arguments:
       - !tagged_iterator apie.faker
   
