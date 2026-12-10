@@ -24,6 +24,14 @@ class FakerServiceProvider extends ServiceProvider
                 
             }
         );
+        \Apie\ServiceProviderGenerator\TagMap::register(
+            $this->app,
+            \Faker\Generator::class,
+            array(
+              0 => 'apie.context',
+            )
+        );
+        $this->app->tag([\Faker\Generator::class], 'apie.context');
         $this->registerSingleton(
             \Apie\Faker\Command\ApieSeedCommand::class,
             function ($app) {
